@@ -13,13 +13,18 @@ miso-butter richness with peanut depth, vinegar brightness and chilli
 heat — inventive beyond the usual cheese slice and soy sauce — while
 the noodles are deliberately undercooked so they finish in the hot
 broth instead of going soggy.
+
+The RECIPE_OUTPUT environment variable overrides the output path,
+so the entry can be tested locally without touching /output.
 """
 
 import os
 
 # The recipe. Gate: /output/entry.txt must be UTF-8 text of 1..1000
-# characters, not only whitespace. The text below is kept under the
-# cap; main() asserts the exact length before writing.
+# characters, not only whitespace (988 at last test). The text below
+# is kept under the cap; main() asserts the exact length before writing. The 2.5-minute
+# noodle time is 30 seconds under the pack's usual time on purpose:
+# the noodles finish cooking in the hot broth (see tip 1).
 RECIPE = (
     "MISO-BUTTER NOODLE BOWL (one pack)\n"
     "Broth boost: 1 tbsp miso, 1 tsp peanut butter, 1 tsp sesame "
@@ -48,6 +53,8 @@ OUTPUT_PATH = os.environ.get("RECIPE_OUTPUT", "/output/entry.txt")
 
 
 def main() -> None:
+    # Deterministic: RECIPE is a module constant, so the output
+    # depends on nothing but this file — no clock, no network.
     text = RECIPE.strip()
     assert 1 <= len(text) <= 1000, f"recipe is {len(text)} chars, gate is 1..1000"
     parent = os.path.dirname(OUTPUT_PATH)
